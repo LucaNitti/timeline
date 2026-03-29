@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vita di Corte — Cronologia</title>
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        #2a1f0e;
+      --parchment:  #f5f0e8;
+      --parchment2: #ede8dc;
+      --parchment3: #e4ddd0;
+      --gold:       #b8966a;
+      --gold-dark:  #8B6914;
+      --line:       #cfc5b0;
+      --line-light: #e0d8c8;
+
+      --nascita-bg:     #e8d5b0;
+      --nascita-border: #b8966a;
+      --nascita-dot:    #8B6914;
+      --nascita-text:   #5a3e0a;
+
+      --trama-bg:     #d4e0d4;
+      --trama-border: #7a9e7a;
+      --trama-dot:    #3d6b3d;
+      --trama-text:   #1e3d1e;
+
+      --storico-bg:     #d0d8e8;
+      --storico-border: #7a90b8;
+      --storico-dot:    #2d4a7a;
+      --storico-text:   #1a2d50;
+    }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: var(--parchment);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: linear-gradient(180deg, #2a1f0e 0%, #3d2d14 100%);
+      padding: 48px 40px 40px;
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+      overflow: hidden;
+    }
+    .site-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 28px,
+        rgba(184,150,106,1) 28px, rgba(184,150,106,1) 29px
+      );
+    }
+    .site-header__inner {
+      position: relative;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .site-header__label {
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .site-header h1 {
+      font-size: 34px;
+      font-weight: normal;
+      color: #f5f0e8;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .site-header__sub {
+      margin-top: 10px;
+      font-size: 14px;
+      color: rgba(245,240,232,0.55);
+      font-style: italic;
+    }
+
+    /* ── TABS ── */
+    .tabs-bar {
+      background: var(--parchment2);
+      border-bottom: 1px solid var(--line);
+      padding: 0 40px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      padding: 14px 20px;
+      font-family: 'Georgia', serif;
+      font-size: 13px;
+      color: #8a7456;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      letter-spacing: 0.02em;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      color: var(--gold-dark);
+      border-bottom-color: var(--gold-dark);
+    }
+
+    /* ── FILTERS ── */
+    .filters-bar {
+      background: var(--parchment2);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(42,31,14,0.08);
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #8a7456;
+      margin-right: 4px;
+    }
+    .filter-btn {
+      padding: 5px 14px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: #5a4a30;
+      font-size: 12px;
+      font-family: 'Georgia', serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { opacity: 0.85; }
+    .filter-btn.active-cat {
+      background: var(--gold-dark);
+      border-color: var(--gold-dark);
+      color: #f5f0e8;
+    }
+    .filter-btn.active-era {
+      background: #2d4a7a;
+      border-color: #2d4a7a;
+      color: #f5f0e8;
+    }
+
+    /* Sort button */
+    .sort-btn {
+      padding: 5px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: #5a4a30;
+      font-size: 12px;
+      font-family: 'Georgia', serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sort-btn:hover { background: var(--parchment3); }
+    .sort-arrow { font-size: 10px; }
+
+    /* ── TIMELINE CONTENT ── */
+    .timeline-panel { display: none; }
+    .timeline-panel.active { display: block; }
+
+    .timeline-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 40px 60px;
+    }
+
+    /* Era group */
+    .era-group { margin-bottom: 48px; }
+
+    .era-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .era-line-l {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    .era-line-r {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(270deg, var(--gold), transparent);
+    }
+    .era-title {
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      font-weight: normal;
+      white-space: nowrap;
+    }
+
+    /* Events list */
+    .events-list {
+      position: relative;
+    }
+    .events-list::before {
+      content: '';
+      position: absolute;
+      left: 119px;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--line), var(--line-light));
+    }
+
+    .event-row {
+      display: flex;
+      margin-bottom: 20px;
+      animation: fadeIn 0.3s ease both;
+    }
+
+    .event-date {
+      width: 112px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-right: 20px;
+      padding-top: 4px;
+      font-size: 11px;
+      color: #8a7456;
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    .event-dot-col {
+      width: 16px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 6px;
+    }
+    .event-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: box-shadow 0.2s;
+    }
+    .event-dot.nascita  { background: var(--nascita-dot);  border: 2px solid var(--nascita-border); }
+    .event-dot.trama    { background: var(--trama-dot);    border: 2px solid var(--trama-border); }
+    .event-dot.storico  { background: var(--storico-dot);  border: 2px solid var(--storico-border); }
+
+    .event-card-col { flex: 1; padding-left: 20px; }
+
+    .event-card {
+      border-radius: 3px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid var(--line-light);
+      background: #faf8f3;
+    }
+    .event-card:hover { border-color: var(--line); }
+
+    .event-card.nascita.open  { background: var(--nascita-bg);  border-color: var(--nascita-border); box-shadow: 0 2px 12px rgba(42,31,14,0.1); }
+    .event-card.trama.open    { background: var(--trama-bg);    border-color: var(--trama-border);   box-shadow: 0 2px 12px rgba(42,31,14,0.1); }
+    .event-card.storico.open  { background: var(--storico-bg);  border-color: var(--storico-border); box-shadow: 0 2px 12px rgba(42,31,14,0.1); }
+
+    .event-card.nascita.open .event-dot { box-shadow: 0 0 0 3px var(--nascita-bg); }
+    .event-card.trama.open   .event-dot { box-shadow: 0 0 0 3px var(--trama-bg); }
+    .event-card.storico.open .event-dot { box-shadow: 0 0 0 3px var(--storico-bg); }
+
+    .event-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .event-card-meta {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .event-card-meta.nascita { color: var(--nascita-dot); }
+    .event-card-meta.trama   { color: var(--trama-dot); }
+    .event-card-meta.storico { color: var(--storico-dot); }
+
+    .event-card-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .event-toggle {
+      color: #8a7456;
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: transform 0.2s;
+      user-select: none;
+    }
+    .event-toggle.open { transform: rotate(180deg); }
+
+    .event-card-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+    }
+    .event-card-body.open { display: block; }
+    .event-card-body.nascita { border-top: 1px solid var(--nascita-border); }
+    .event-card-body.trama   { border-top: 1px solid var(--trama-border); }
+    .event-card-body.storico { border-top: 1px solid var(--storico-border); }
+
+    .event-detail {
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+    .event-detail.nascita { color: var(--nascita-text); }
+    .event-detail.trama   { color: var(--trama-text); }
+    .event-detail.storico { color: var(--storico-text); }
+
+    .event-chars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .event-char {
+      font-size: 10px;
+      padding: 2px 8px;
+      background: rgba(42,31,14,0.06);
+      border-radius: 2px;
+      font-style: italic;
+    }
+    .event-char.nascita { border: 1px solid var(--nascita-border); color: var(--nascita-text); }
+    .event-char.trama   { border: 1px solid var(--trama-border);   color: var(--trama-text); }
+    .event-char.storico { border: 1px solid var(--storico-border); color: var(--storico-text); }
+
+    /* ── STATES ── */
+    .state-msg {
+      text-align: center;
+      padding: 60px 0;
+      color: #8a7456;
+      font-style: italic;
+      font-size: 14px;
+    }
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 2px solid var(--line);
+      border-top-color: var(--gold-dark);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .site-header { padding: 32px 20px 28px; }
+      .tabs-bar, .filters-bar { padding-left: 16px; padding-right: 16px; }
+      .timeline-wrap { padding: 24px 16px 40px; }
+      .filters-bar { gap: 16px; }
+      .event-date { width: 80px; font-size: 10px; }
+      .events-list::before { left: 87px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="site-header__label">Vita di Corte</div>
+      <h1>Cronologia</h1>
+      <p class="site-header__sub" id="date-range">Caricamento in corso…</p>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs-bar" id="tabs-bar"></nav>
+
+  <!-- FILTERS -->
+  <div class="filters-bar" id="filters-bar">
+    <div class="filter-group" id="cat-filters">
+      <span class="filter-label">Categoria</span>
+      <button class="filter-btn active-cat" data-cat="all">Tutto</button>
+      <button class="filter-btn" data-cat="nascita">Nascite</button>
+      <button class="filter-btn" data-cat="trama">Trama</button>
+      <button class="filter-btn" data-cat="storico">Storico</button>
+    </div>
+    <div class="filter-group" id="era-filters">
+      <span class="filter-label">Epoca</span>
+      <!-- populated dynamically -->
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Ordine</span>
+      <button class="sort-btn" id="sort-btn">
+        <span id="sort-label">Crescente</span>
+        <span class="sort-arrow" id="sort-arrow">▲</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PANELS -->
+  <div id="panels"></div>
+
+  <script>
+    // ── CONFIG ──────────────────────────────────────────────────────────────
+    const SHEET_ID = '12RvAh7JGiSc9uEX47H5AIX12Fik7w65t-hcXL2Fwdo8';
+
+    // Column mapping (0-indexed, matching the proposed structure)
+    // data | sortKey | era | categoria | titolo | dettaglio | personaggi
+    const COL = { date: 0, sortKey: 1, era: 2, category: 3, title: 4, detail: 5, characters: 6 };
+
+    const CAT_LABELS = { nascita: 'Nascita', trama: 'Trama', storico: 'Storico' };
+
+    // ── STATE ────────────────────────────────────────────────────────────────
+    let sheets       = [];   // [{ name, events }]
+    let activeTab    = 0;
+    let activeFilter = 'all';
+    let activeEra    = null;
+    let sortAsc      = true;
+
+    // ── FETCH ────────────────────────────────────────────────────────────────
+    async function fetchSheet(sheetName) {
+      const encoded = encodeURIComponent(sheetName);
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encoded}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} for sheet "${sheetName}"`);
+      const text = await res.text();
+      return parseCSV(text);
+    }
+
+    async function fetchSheetNames() {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      // Google wraps response in /*O_o*/ google.visualization.Query.setResponse({...});
+      const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/)[1]);
+      return json.table.cols
+        .filter(c => c.label)   // fallback — some APIs return cols
+        || [];
+    }
+
+    // Fetch sheet list via the sheets metadata endpoint
+    async function getSheetNames() {
+      // Use the export URL trick: fetch the HTML page and parse sheet names
+      // More reliable: use gviz with sheet index 0..N until 400
+      // Best for public sheets: use the JSON feed
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&tq=select%20*%20limit%200`;
+      const res = await fetch(url);
+      const text = await res.text();
+      const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/)[1]);
+      // This only gives us sheet 1. We need all sheet names.
+      // Use the HTML export to scrape tab names.
+      return null;
+    }
+
+    async function discoverSheets() {
+      // Strategy: fetch the spreadsheet HTML page to extract sheet tab names
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+      // Cross-origin blocked. Use alternative: try sheets by gid sequentially.
+      // Better: use the public JSON export which includes sheet names in metadata.
+      const metaUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+      const res = await fetch(metaUrl);
+      const text = await res.text();
+      const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);\s*$/);
+      if (!match) throw new Error('Impossibile leggere i metadati del foglio');
+      const json = JSON.parse(match[1]);
+      // The gviz response doesn't include sheet names directly.
+      // We'll use a known workaround: fetch with sheet= param for each gid.
+      // But first, try to get sheet names from the gviz metadata alt approach.
+
+      // Reliable approach for public sheets: use the Sheets API v4 without key
+      // via the sheets.googleapis.com discovery — but that requires API key.
+
+      // Best no-auth approach: probe the CSV export with sheet names.
+      // Since we can't discover names programmatically without auth,
+      // we fetch the spreadsheet's JSON gviz with all sheets by scanning gids 0–20.
+      return await probeSheetsByGid();
+    }
+
+    async function probeSheetsByGid() {
+      const names = [];
+      for (let gid = 0; gid <= 20; gid++) {
+        try {
+          const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${gid}`;
+          const res = await fetch(url);
+          if (!res.ok) break;
+          const text = await res.text();
+          const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);\s*$/);
+          if (!match) break;
+          const json = JSON.parse(match[1]);
+          if (!json.table || !json.table.rows || json.table.rows.length === 0) continue;
+          // Extract sheet name from response — not available directly.
+          // We'll name them "Foglio 1", "Foglio 2" etc, then override with CSV header.
+          names.push({ gid, name: null, rows: json.table.rows, cols: json.table.cols });
+        } catch (e) {
+          break;
+        }
+      }
+      return names;
+    }
+
+    // ── CSV PARSER ───────────────────────────────────────────────────────────
+    function parseCSV(text) {
+      const lines = text.trim().split('\n');
+      if (lines.length < 2) return [];
+      // Skip header row (row 0)
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = splitCSVLine(lines[i]);
+        if (!cols[COL.title] || cols[COL.title].trim() === '') continue;
+        rows.push({
+          date:       clean(cols[COL.date]),
+          sortKey:    parseFloat(clean(cols[COL.sortKey])) || 0,
+          era:        clean(cols[COL.era]),
+          category:   clean(cols[COL.category]).toLowerCase(),
+          title:      clean(cols[COL.title]),
+          detail:     clean(cols[COL.detail]),
+          characters: clean(cols[COL.characters])
+                        .split(',')
+                        .map(s => s.trim())
+                        .filter(Boolean),
+        });
+      }
+      return rows;
+    }
+
+    function splitCSVLine(line) {
+      const result = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i+1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur); cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result;
+    }
+
+    function clean(s) { return (s || '').replace(/^"|"$/g, '').trim(); }
+
+    // ── FETCH ALL SHEETS ─────────────────────────────────────────────────────
+    async function loadAllSheets() {
+      showLoading();
+      try {
+        // Step 1: get sheet names via HTML scrape of the public URL
+        const sheetNames = await getPublicSheetNames();
+        // Step 2: fetch CSV for each
+        const loaded = [];
+        for (const name of sheetNames) {
+          try {
+            const events = await fetchSheet(name);
+            if (events.length > 0) loaded.push({ name, events });
+          } catch (e) {
+            console.warn(`Foglio "${name}" non caricato:`, e);
+          }
+        }
+        if (loaded.length === 0) throw new Error('Nessun dato trovato nei fogli');
+        sheets = loaded;
+        buildUI();
+      } catch (e) {
+        showError(e.message);
+      }
+    }
+
+    async function getPublicSheetNames() {
+      // Use gviz JSON with tq=SELECT * LIMIT 0 on each gid to detect sheets
+      // and extract the real sheet name from the JSON sig field or use
+      // the spreadsheet's HTML page meta (blocked by CORS).
+      // 
+      // Reliable public approach: use the spreadsheets.get endpoint
+      // via a CORS proxy or the public /pub URL.
+      //
+      // Best no-key, no-proxy approach for GitHub Pages:
+      // Fetch https://spreadsheets.google.com/feeds/worksheets/{id}/public/basic?alt=json
+      const feedUrl = `https://spreadsheets.google.com/feeds/worksheets/${SHEET_ID}/public/basic?alt=json`;
+      const res = await fetch(feedUrl);
+      if (!res.ok) throw new Error('Impossibile leggere i nomi dei fogli. Verifica che il documento sia pubblico.');
+      const json = await res.json();
+      const entries = json.feed.entry || [];
+      return entries.map(e => e.title.$t);
+    }
+
+    // ── BUILD UI ─────────────────────────────────────────────────────────────
+    function buildUI() {
+      buildTabs();
+      buildEraFilters();
+      updateDateRange();
+      renderActivePanel();
+    }
+
+    function buildTabs() {
+      const bar = document.getElementById('tabs-bar');
+      bar.innerHTML = '';
+      sheets.forEach((sheet, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (i === activeTab ? ' active' : '');
+        btn.textContent = sheet.name;
+        btn.addEventListener('click', () => {
+          activeTab = i;
+          activeEra = null;
+          document.querySelectorAll('.tab-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+          buildEraFilters();
+          updateDateRange();
+          renderActivePanel();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function buildEraFilters() {
+      const container = document.getElementById('era-filters');
+      container.innerHTML = '<span class="filter-label">Epoca</span>';
+      const eras = [...new Set(sheets[activeTab].events.map(e => e.era).filter(Boolean))];
+      eras.forEach(era => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn' + (activeEra === era ? ' active-era' : '');
+        btn.textContent = era;
+        btn.addEventListener('click', () => {
+          activeEra = activeEra === era ? null : era;
+          document.querySelectorAll('#era-filters .filter-btn').forEach(b => {
+            b.classList.toggle('active-era', b.textContent === activeEra);
+          });
+          renderActivePanel();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateDateRange() {
+      const events = sheets[activeTab].events;
+      const keys = events.map(e => e.sortKey).filter(n => !isNaN(n) && n !== 0);
+      if (keys.length === 0) return;
+      const min = Math.min(...keys);
+      const max = Math.max(...keys);
+      const fmt = n => n < 0 ? `${Math.abs(n)} a.C.` : String(n);
+      document.getElementById('date-range').textContent = `${fmt(min)} — ${fmt(max)}`;
+    }
+
+    // ── RENDER ───────────────────────────────────────────────────────────────
+    function renderActivePanel() {
+      const container = document.getElementById('panels');
+      container.innerHTML = '';
+
+      let events = sheets[activeTab].events.slice();
+
+      // Filter
+      if (activeFilter !== 'all') events = events.filter(e => e.category === activeFilter);
+      if (activeEra) events = events.filter(e => e.era === activeEra);
+
+      // Sort
+      events.sort((a, b) => sortAsc ? a.sortKey - b.sortKey : b.sortKey - a.sortKey);
+
+      if (events.length === 0) {
+        const msg = document.createElement('div');
+        msg.className = 'state-msg';
+        msg.textContent = 'Nessun evento corrisponde ai filtri selezionati.';
+        container.appendChild(msg);
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'timeline-wrap';
+
+      // Group by era
+      const eraOrder = [...new Set(events.map(e => e.era))];
+      eraOrder.forEach(era => {
+        const group = events.filter(e => e.era === era);
+        if (group.length === 0) return;
+        wrap.appendChild(buildEraGroup(era, group));
+      });
+
+      container.appendChild(wrap);
+    }
+
+    function buildEraGroup(era, events) {
+      const div = document.createElement('div');
+      div.className = 'era-group';
+
+      // Era header
+      const header = document.createElement('div');
+      header.className = 'era-header';
+      header.innerHTML = `
+        <div class="era-line-l"></div>
+        <h2 class="era-title">${era}</h2>
+        <div class="era-line-r"></div>
+      `;
+      div.appendChild(header);
+
+      // Events list
+      const list = document.createElement('div');
+      list.className = 'events-list';
+
+      events.forEach((ev, idx) => {
+        const cat = ev.category || 'trama';
+        const row = document.createElement('div');
+        row.className = 'event-row';
+        row.style.animationDelay = `${idx * 0.04}s`;
+
+        row.innerHTML = `
+          <div class="event-date">${ev.date}</div>
+          <div class="event-dot-col">
+            <div class="event-dot ${cat}"></div>
+          </div>
+          <div class="event-card-col">
+            <div class="event-card ${cat}" data-open="false">
+              <div class="event-card-head">
+                <div>
+                  <div class="event-card-meta ${cat}">${CAT_LABELS[cat] || cat}</div>
+                  <div class="event-card-title">${ev.title}</div>
+                </div>
+                <div class="event-toggle">▾</div>
+              </div>
+              <div class="event-card-body ${cat}">
+                <p class="event-detail ${cat}">${ev.detail}</p>
+                ${ev.characters.length ? `
+                  <div class="event-chars">
+                    ${ev.characters.map(c => `<span class="event-char ${cat}">${c}</span>`).join('')}
+                  </div>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Toggle expand
+        const card = row.querySelector('.event-card');
+        const body = row.querySelector('.event-card-body');
+        const toggle = row.querySelector('.event-toggle');
+        card.addEventListener('click', () => {
+          const isOpen = card.dataset.open === 'true';
+          card.dataset.open = !isOpen;
+          card.classList.toggle('open', !isOpen);
+          body.classList.toggle('open', !isOpen);
+          toggle.classList.toggle('open', !isOpen);
+        });
+
+        list.appendChild(row);
+      });
+
+      div.appendChild(list);
+      return div;
+    }
+
+    // ── LOADING / ERROR ──────────────────────────────────────────────────────
+    function showLoading() {
+      document.getElementById('panels').innerHTML = `
+        <div class="state-msg">
+          <div class="spinner"></div><br>
+          Caricamento dei dati in corso…
+        </div>`;
+    }
+
+    function showError(msg) {
+      document.getElementById('panels').innerHTML = `
+        <div class="state-msg">
+          ⚠️ Errore: ${msg}<br><br>
+          <small>Verifica che il documento Google Sheets sia pubblico<br>
+          (Condividi → Chiunque abbia il link → Visualizzatore).</small>
+        </div>`;
+    }
+
+    // ── EVENT LISTENERS ──────────────────────────────────────────────────────
+
+    // Category filters
+    document.querySelectorAll('#cat-filters .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.cat;
+        document.querySelectorAll('#cat-filters .filter-btn').forEach(b =>
+          b.classList.toggle('active-cat', b.dataset.cat === activeFilter)
+        );
+        renderActivePanel();
+      });
+    });
+
+    // Sort
+    document.getElementById('sort-btn').addEventListener('click', () => {
+      sortAsc = !sortAsc;
+      document.getElementById('sort-label').textContent = sortAsc ? 'Crescente' : 'Decrescente';
+      document.getElementById('sort-arrow').textContent = sortAsc ? '▲' : '▼';
+      renderActivePanel();
+    });
+
+    // ── INIT ─────────────────────────────────────────────────────────────────
+    loadAllSheets();
+  </script>
+</body>
+</html>
